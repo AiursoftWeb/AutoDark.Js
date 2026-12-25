@@ -4,6 +4,8 @@ stages:
   - publish
 
 workflow:
+  auto_cancel:
+    on_new_commit: interruptible
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
@@ -13,6 +15,9 @@ workflow:
         S360_PURPOSE: baseline
         S360_CHECK_KEY: '$S360_BASELINE_KEY'
     - if: '$CI_COMMIT_BRANCH'
+
+default:
+  interruptible: true
 
 variables:
   S360_PURPOSE: review
@@ -45,6 +50,7 @@ publish_local_npm:
   needs:
     - job: check
       artifacts: true
+  interruptible: false
   resource_group: npm-publish-local
   script:
     - |
@@ -75,6 +81,7 @@ publish_public_npm:
   needs:
     - job: check
       artifacts: true
+  interruptible: false
   resource_group: npm-publish-public
   script:
     - |
